@@ -105,7 +105,7 @@ jobs:
       with:
         target-branch:  ${{ steps.decide.outputs.branch }}
         pull-request:   ${{ github.event.issue.pull_request.url }}
-        auth:           ${{ secrets.GITHUB_TOKEN }}
+        auth:           ${{ secrets.GH_TOKEN }}
         bp-branch-name: ${{ steps.decide.outputs.backport_pr_name }}
         labels:         "auto-backport"
 

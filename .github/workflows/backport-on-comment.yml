@@ -100,6 +100,27 @@ jobs:
       shell: bash
 
     # ─────────────────────────────────────────────────────────────
+    # kiegroup/git-backporting clones the repo with --filter=blob:none. On a
+    # target branch that diverged far from the source, the cherry-pick's 3-way
+    # merge lazily fetches missing blobs, and GitHub's upload-pack can refuse
+    # one of them ("fatal: remote error: upload-pack: not our ref <sha>"),
+    # which aborts the back-port before any PR is opened.
+    #
+    # The action skips its own clone when the target folder already exists
+    # (it only checks out the branch there), so pre-creating $CWD/bp as a
+    # full-object clone removes the lazy fetch entirely.
+    - name: Pre-clone target branch with full objects
+      env:
+        TARGET: ${{ steps.decide.outputs.branch }}
+        GH_PAT: ${{ secrets.GH_TOKEN }}
+      run: |
+        set -euo pipefail
+        git clone --quiet --no-tags --branch "$TARGET" \
+          "https://x-access-token:${GH_PAT}@github.com/${{ github.repository }}.git" \
+          "${{ github.workspace }}/bp"
+      shell: bash
+
+    # ─────────────────────────────────────────────────────────────
     - name: Back-port with kiegroup/git-backporting
       uses: kiegroup/git-backporting@v4
       with:
